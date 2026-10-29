@@ -1,0 +1,60 @@
+# 常見問題
+
+## KuroKit 是什麼？
+
+KuroKit 會監控網頁、RSS feed 或官方 API，並在符合你規則的內容變更時通知你的 AI 助理。你也可以在儀表板設定 email 或 Telegram 通知。
+
+## 我需要寫程式嗎？
+
+不需要。用自然語言描述你想監控的內容即可。助理可以幫你建立監控項目，你也可以直接使用儀表板。
+
+## 我需要下載 MCP server 嗎？
+
+不需要。KuroKit 已在 `https://mcp.kurokit.com/mcp` 為你託管。
+
+## 哪些 AI 應用程式可以連接？
+
+Claude、Cursor、ChatGPT/Codex 與 Grok/Grok Bot 都可以使用直接的 MCP 設定。Meta Muse 與 OpenAI dots 使用各自的連接器或外掛目錄，KuroKit 目前尚未上架。請見[用戶端支援矩陣](client-support.md)。
+
+## 我需要瀏覽器擴充功能嗎？
+
+只有監控網頁時才需要。RSS 與官方 API 監控不需要擴充功能。
+
+擴充功能負責代替 KuroKit 開啟網頁，也讓 KuroKit 能使用你已登入的瀏覽器工作階段。
+
+## 免費方案會到期嗎？
+
+不會。免費方案包含一個啟用中的監控項目。目前限制請見 https://kurokit.com/pricing。
+
+## 可以監控需要登入的頁面嗎？
+
+可以，前提是已安裝瀏覽器擴充功能（Chrome 或 Edge）、已允許該網站，且你已登入。KuroKit 會使用你的瀏覽器工作階段，你的 AI 應用程式不會取得你的密碼或 cookie。
+
+## 可以監控大量使用 JavaScript 的頁面嗎？
+
+可以，但頁面必須在你的瀏覽器中保持開啟。請讓瀏覽器持續執行。
+
+## 哪裡可以取得 token？
+
+開啟 https://kurokit.com/dashboard/mcp，點擊 **Create token**。請將 token 貼到 AI 應用程式的 MCP 設定中，不要貼到對話裡。
+
+## 為什麼 `https://kurokit.com/oauth/authorize` 不能單獨使用？
+
+該頁面需要 MCP 應用程式附加的 `?client_id=` 值。若自行開啟，就無法完成連線。請改用應用程式的連接器商店，或新增自訂遠端 server。
+
+## 可以將變更送到 n8n、Make 或 Zapier 嗎？
+
+可以。編輯監控項目、勾選 **Webhook**，再貼上工作流程的公開 HTTPS 網址。儲存監控項目後，將簽章密鑰複製到你的工作流程。KuroKit 會以 POST 送出已簽章的 JSON，並重試失敗的遞送。詳見[Webhook 與工作流程自動化](webhooks.md)。
+
+MCP `getEvents` 僅支援拉取，不需要選擇通知管道。
+
+## 哪裡可以查看我的監控項目？
+
+開啟 https://kurokit.com/dashboard。你也可以請助理呼叫 `listMonitors`。
+
+## 哪裡可以取得協助？
+
+- 安裝指南：https://kurokit.com/docs/mcp
+- 疑難排解：[疑難排解](troubleshooting.md)
+- 常見問題：https://kurokit.com/docs/faq
+- 電子郵件：support@kurokit.com

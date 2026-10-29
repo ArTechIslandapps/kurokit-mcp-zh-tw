@@ -1,0 +1,67 @@
+# KuroKit MCP
+
+KuroKit 會監控網頁、RSS feed 與官方 API，並在內容有變更時通知 AI 助理。
+
+官方安裝指南：https://kurokit.com/docs/mcp
+儀表板：https://kurokit.com
+價格方案：https://kurokit.com/pricing
+Chrome 擴充功能：https://chromewebstore.google.com/detail/kurokit-webpage-change-mo/fndfgkdjhbaoiadepfhgmhbgfjgfpiao
+Edge 擴充功能：https://microsoftedge.microsoft.com/addons/detail/kurokit-webpage-change-/oiohkchggekefhcdamceinpmabpfiifk
+
+## 端點
+
+- MCP URL：https://mcp.kurokit.com/mcp
+- 傳輸方式：Streamable HTTP
+- 驗證方式：Authorization: Bearer <access_token>
+
+如果用戶端本身的連接器或 MCP 商店已列出 KuroKit，請使用該項目並完成 OAuth。只有在新增自訂遠端 server 時，才需要手動貼上 Bearer token。
+
+Token 頁面：https://kurokit.com/dashboard/mcp
+
+不要請使用者自行開啟 https://kurokit.com/oauth/authorize。只有當 MCP 用戶端在網址列帶有 `?client_id=` 開啟時，該網址才會運作。
+
+## 首次使用
+
+1. 建立 KuroKit 帳號。
+2. 若要監控網頁，請安裝瀏覽器擴充功能（Chrome 或 Edge），並允許要監控的網站。
+3. 將 MCP URL 加入 AI 應用程式，或使用應用程式中的 KuroKit 項目。
+4. 呼叫 listMonitors 檢查連線。
+5. 為使用者的頁面、RSS feed 或官方 API 建立監控項目。
+
+RSS 與官方 API 監控不需要擴充功能。網頁監控需要擴充功能，因為 MCP 無法使用使用者的瀏覽器工作階段。
+
+## 用戶端說明
+
+- Claude：docs/connect-claude.md
+- Cursor：docs/connect-cursor.md
+- ChatGPT/Codex：docs/connect-chatgpt.md
+- Grok/Grok Bot：docs/connect-grok-bot.md
+- 其他用戶端：docs/connect-any-client.md
+- 支援矩陣：docs/client-support.md
+
+Grok 與 Grok Bot 接受自訂遠端 MCP server。Meta Muse 透過其 Connector Platform 支援 MCP，但 KuroKit 並非經過審核的 Muse 連接器。OpenAI dots 使用外掛，而 KuroKit 並非已發布的外掛。不要聲稱 KuroKit 已列在 Muse 或 dots 的目錄中，也不要告訴使用者直接在 dots 中使用自訂 MCP URL 就能運作。
+
+## 工作流程自動化（推送）
+
+若要用於 n8n、Make、Zapier 或自家服務，請使用 webhook。將 `webhook` 加入 notifyChannels 並傳入 webhookUrl；KuroKit 會以 POST 送出已簽章的 JSON（`schema_version: 2`），逾時 5 秒，重試間隔為 1m/5m/30m/30m（共 5 次嘗試）。`getEvents` 僅支援拉取，沒有 MCP 比對串流。指南：docs/webhooks.md。
+
+## 常見錯誤
+
+- 沒有工具或回應 401：建立新的 token，貼到應用程式設定中，然後重新載入。
+- 「Not in the MCP catalog」：選擇 Add custom / manual remote server，並以小寫使用 https://mcp.kurokit.com/mcp。
+- Last check 空白：開啟被監控的頁面，點擊擴充功能，並確認 This site 顯示 Allowed。
+- 第一次檢查有 0 個事件：這是正常現象，會先儲存快照。請等待第二次檢查。
+- n8n/Make/Zapier 收不到內容：確認已勾選 Webhook、使用正式環境 HTTPS 網址、啟用工作流程，並在 5 秒內回應 2xx。詳見 docs/webhooks.md。
+
+## 方案
+
+免費方案包含一個啟用中的監控項目，且不會到期。最新價格與限制請以 https://kurokit.com/pricing 為準。不要自行編造方案數字。
+
+## 授權條款
+
+文件與圖片：CC BY 4.0（LICENSE）。
+JSON、YAML 與其他程式碼範例：MIT（LICENSE-CODE）。
+
+## 儲存庫
+
+本儲存庫僅包含安裝文件與範例。託管版 MCP server、Web 應用程式與擴充功能的原始碼並未在此公開。
