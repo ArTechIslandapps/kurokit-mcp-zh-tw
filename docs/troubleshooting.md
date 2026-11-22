@@ -16,7 +16,7 @@
 
 ## 我的應用程式是 Meta Muse 或 OpenAI dots
 
-這些應用程式並未提供通用的自訂 MCP URL 流程。Muse 連接器必須透過 Muse Connector Platform，dots 則使用已安裝的外掛。KuroKit 目前尚未列於任一目錄。請改用 Claude、Cursor、ChatGPT/Codex、Grok/Grok Bot，或 KuroKit 儀表板。請見[用戶端支援矩陣](client-support.md)。
+Meta Muse 在聊天中輸入「connect this mcp server: https://mcp.kurokit.com/mcp」即可連線（已實測）。OpenAI dots 使用已安裝的外掛，且沒有官方說明的自訂 MCP 網址；KuroKit 尚未上架為外掛，所以請改用 Claude、Cursor、ChatGPT/Codex、Grok/Grok Bot 或 Meta Muse。請見[用戶端支援矩陣](client-support.md)。
 
 ## 應用程式顯示「not in the MCP catalog」
 

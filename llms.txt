@@ -39,7 +39,7 @@ RSS 與官方 API 監控不需要擴充功能。網頁監控需要擴充功能�
 - 其他用戶端：docs/connect-any-client.md
 - 支援矩陣：docs/client-support.md
 
-Grok 與 Grok Bot 接受自訂遠端 MCP server。Meta Muse 透過其 Connector Platform 支援 MCP，但 KuroKit 並非經過審核的 Muse 連接器。OpenAI dots 使用外掛，而 KuroKit 並非已發布的外掛。不要聲稱 KuroKit 已列在 Muse 或 dots 的目錄中，也不要告訴使用者直接在 dots 中使用自訂 MCP URL 就能運作。
+Grok 與 Grok Bot 接受自訂遠端 MCP server。Meta Muse 在聊天中輸入「connect this mcp server: https://mcp.kurokit.com/mcp」即可連線（已實測）。OpenAI dots 使用外掛，KuroKit 尚未發布為外掛，所以不要告訴使用者直接在 dots 使用自訂 MCP URL 就能運作。
 
 ## 工作流程自動化（推送）
 

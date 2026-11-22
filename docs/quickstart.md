@@ -60,7 +60,7 @@ RSS 與官方 API 監控不需要擴充功能。
 
 有些應用程式將此選項稱為「Add custom」、「Add remote server」或「Manual configuration」。如果應用程式要求設定檔，請使用 [examples](../examples/) 中的 JSON 或 YAML 範例。
 
-Grok 與 Grok Bot 接受自訂遠端 MCP server，請見 [Grok / Grok Bot](connect-grok-bot.md)。Meta Muse 與 OpenAI dots 使用各自的連接器或外掛目錄，KuroKit 目前尚未上架。請查看[用戶端支援矩陣](client-support.md)。
+Grok 與 Grok Bot 接受自訂遠端 MCP server，請見 [Grok / Grok Bot](connect-grok-bot.md)。Meta Muse 在聊天中輸入「connect this mcp server: https://mcp.kurokit.com/mcp」即可連線。OpenAI dots 使用外掛，KuroKit 尚未上架。請查看[用戶端支援矩陣](client-support.md)。
 
 不要自行開啟 `https://kurokit.com/oauth/authorize`。只有當 MCP 應用程式在網址列帶有 `?client_id=` 開啟時，這個網址才會運作。
 

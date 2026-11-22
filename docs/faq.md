@@ -14,7 +14,7 @@ KuroKit 會監控網頁、RSS feed 或官方 API，並在符合你規則的內�
 
 ## 哪些 AI 應用程式可以連接？
 
-Claude、Cursor、ChatGPT/Codex 與 Grok/Grok Bot 都可以使用直接的 MCP 設定。Meta Muse 與 OpenAI dots 使用各自的連接器或外掛目錄，KuroKit 目前尚未上架。請見[用戶端支援矩陣](client-support.md)。
+Claude、Cursor、ChatGPT/Codex、Grok/Grok Bot 與 Meta Muse 都可以使用直接的 MCP 設定（Meta Muse 在聊天中輸入「connect this mcp server: https://mcp.kurokit.com/mcp」）。OpenAI dots 使用外掛，KuroKit 尚未上架。請見[用戶端支援矩陣](client-support.md)。
 
 ## 我需要瀏覽器擴充功能嗎？
 
