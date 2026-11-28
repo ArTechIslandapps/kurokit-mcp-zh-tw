@@ -36,6 +36,7 @@ KuroKit 可以監控目標在重複列表中的位置，例如搜尋結果、購
 
 - 第一次檢查會建立基準；之後的位置變動才會通知。
 - 排名包含廣告；`topN` 預設 20（最多 100）。
+- `notifyOn` 預設是 `any_move`；大型列表想降低噪音時，可改用 `move_by` 並設定 `moveThreshold`。
 - Dashboard 的 picker 可以點列表中的任一項目，自動找出整個列表。MCP 請傳入指向列表容器的 selector，或使用 `requestSelectorPick`。
 - 若使用 `requestSelectorPick`，請把它回傳的 `pickMode` 傳給 `createMonitor.pickMode`，讓 Dashboard 鎖定真人實際選取的模式。
 - JS、登入後或擋機器人的頁面，請使用 `renderMode: "live_tab"`。
