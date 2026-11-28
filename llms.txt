@@ -30,6 +30,17 @@ Token 頁面：https://kurokit.com/dashboard/mcp
 
 RSS 與官方 API 監控不需要擴充功能。網頁監控需要擴充功能，因為 MCP 無法使用使用者的瀏覽器工作階段。
 
+## 排名／列表位置（Beta）
+
+KuroKit 可以監控目標在重複列表中的位置，例如搜尋結果、購物網列表或貼文列表。使用 `watchMode: "sequence"`，並以 `sequenceConfig.target` 指定關鍵字、網址、網域或項目名稱／ID。
+
+- 第一次檢查會建立基準；之後的位置變動才會通知。
+- 排名包含廣告；`topN` 預設 20（最多 100）。
+- Dashboard 的 picker 可以點列表中的任一項目，自動找出整個列表。MCP 請傳入指向列表容器的 selector，或使用 `requestSelectorPick`。
+- JS、登入後或擋機器人的頁面，請使用 `renderMode: "live_tab"`。
+
+若需要多關鍵字、多地區的 SEO 排名儀表板、關鍵字研究、反向連結或網站健檢，請搭配 SEO 工具使用。
+
 ## 用戶端說明
 
 - Claude：docs/connect-claude.md
