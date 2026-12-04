@@ -44,6 +44,19 @@ KuroKit 可以監控目標在重複列表中的位置，例如搜尋結果、購
 
 若需要多關鍵字、多地區的 SEO 排名儀表板、關鍵字研究、反向連結或網站健檢，請搭配 SEO 工具使用。
 
+## 追蹤清單（研究）
+
+追蹤清單依公司、主題、產品、人物或自訂主題組織監控。關係是多對多：同一個監控可以加入多個追蹤清單。
+
+- 追蹤清單是研究集合，不是通知群組。遞送仍由 groupNo（1-5）與每個監控的通道管理。
+- 工具：listWatchlists、createWatchlist、updateWatchlist、setWatchlistMonitors。
+- 用 getEvents({ watchlistId }) 讀取主題時間軸。
+- updateWatchlist({ markReviewed: true }) 會更新 last_reviewed_at；之後的事件標記為 New。
+- Dashboard 的手動簡報不是 MCP 工具，也不會發送通知。需要摘要時請用自己的模型處理 getEvents。
+- 只能加入運作中的監控；已儲存的監控需要先還原。
+
+指南：https://kurokit.com/answers/organize-monitors-into-watchlists
+
 ## 用戶端說明
 
 - Claude：docs/connect-claude.md
