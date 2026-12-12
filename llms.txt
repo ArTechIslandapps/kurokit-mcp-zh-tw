@@ -28,7 +28,7 @@ Token 頁面：https://kurokit.com/dashboard/mcp
 4. 呼叫 listMonitors 檢查連線。
 5. 為使用者的頁面、RSS feed 或官方 API 建立監控項目。
 
-RSS 與官方 API 監控不需要擴充功能。網頁監控需要擴充功能，因為 MCP 無法使用使用者的瀏覽器工作階段。
+RSS 與官方 API 監控不需要擴充功能。所有網頁監控都需要擴充功能，包含公開頁面，因為 MCP 無法使用使用者的瀏覽器工作階段。
 
 ## 排名／列表位置（Beta）
 
@@ -75,7 +75,7 @@ KuroKit 可以監控目標在重複列表中的位置，例如搜尋結果、購
 
 KuroKit 只監控使用者設定的頁面、RSS 與 API；不是全網探索或爬蟲。
 
-- 不是全網社群監聽。可監控指定公開頁面、RSS，以及透過瀏覽器擴充功能的登入頁；但不提供 firehose、情緒分析、share of voice、reach、網紅排名或協同行為偵測。
+- 不是全網社群監聽。可監控指定的公開社群頁面、社團、論壇、留言列表、RSS，以及透過瀏覽器擴充功能存取的登入頁；所有網頁監控都需要擴充功能，登入／JavaScript 頁面需要 live_tab。不提供 firehose、情緒分析、share of voice、reach、網紅排名或協同行為偵測，也不保證完整覆蓋或每日固定量。
 - 情緒、share of voice、reach、網紅分析可把 KuroKit 事件送到外部 LLM、agent、BI 或社群監聽工具；這些是外加流程，不是原生分析。
 - 登入頁需要擴充功能、權限與有效 session；MFA、cookie 過期、網站條款與反機器人機制可能中斷檢查。不是私人社群 firehose。
 - Rank / list position 是單一 SERP 或列表的 Beta；不是多關鍵字、多地區 SEO rank tracker，也沒有反向連結、關鍵字研究或網站健檢。
@@ -107,7 +107,7 @@ Grok 與 Grok Bot 接受自訂遠端 MCP server。Meta Muse 在聊天中輸入�
 
 ## 方案
 
-免費方案包含一個啟用中的監控項目，且不會到期。最新價格與限制請以 https://kurokit.com/pricing 為準。不要自行編造方案數字。
+免費方案不會到期。最新價格與限制請以 https://kurokit.com/pricing 及 listPlans/getAccount 為準。不要自行編造方案數字。
 
 ## 授權條款
 

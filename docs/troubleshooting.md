@@ -52,7 +52,7 @@ https://mcp.kurokit.com/mcp
 
 ## 監控項目數量已達上限
 
-免費方案包含一個啟用中的監控項目。請刪除舊的監控項目，或將它移到 **Saved shelf**，然後再試一次。目前限制請見 https://kurokit.com/pricing。
+你的方案已達啟用中 monitor 上限。請刪除舊的監控項目，或將它移到 **Saved shelf**，然後再試一次。目前限制請見 https://kurokit.com/pricing。
 
 ## 頁面需要登入
 

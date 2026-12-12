@@ -60,7 +60,7 @@ MCP `getEvents` 僅支援拉取（pull），不需要選擇通知管道。
 - **RSS feed**：不需要擴充功能。
 - **官方 API**：不需要擴充功能。
 
-免費方案包含一個啟用中的監控項目。目前限制請見 https://kurokit.com/pricing。
+免費方案不會到期。目前限制請見 https://kurokit.com/pricing。
 
 ## 範例
 

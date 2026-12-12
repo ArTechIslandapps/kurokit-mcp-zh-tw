@@ -16,7 +16,7 @@ RSS 與官方 API 監控不需要擴充功能。
 
 請至 https://kurokit.com/login 註冊，並保持登入狀態。
 
-免費方案包含一個啟用中的監控項目，且不會到期。目前方案限制請見 https://kurokit.com/pricing。
+免費方案不會到期。目前方案限制請見 https://kurokit.com/pricing。
 
 ## 2. 準備擴充功能與 token
 
