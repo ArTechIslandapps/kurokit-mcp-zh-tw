@@ -49,13 +49,38 @@ KuroKit 可以監控目標在重複列表中的位置，例如搜尋結果、購
 追蹤清單依公司、主題、產品、人物或自訂主題組織監控。關係是多對多：同一個監控可以加入多個追蹤清單。
 
 - 追蹤清單是研究集合，不是通知群組。遞送仍由 groupNo（1-5）與每個監控的通道管理。
-- 工具：listWatchlists、createWatchlist、updateWatchlist、setWatchlistMonitors。
+- 工具：listWatchlists、createWatchlist、updateWatchlist、setWatchlistMonitors、createTopic、getTopicSummary。
+- createTopic 會一次建立主題追蹤清單與每個來源的監控；getTopicSummary 會回傳主題中繼資料、運作中監控健康狀態、已儲存/草稿成員、最近事件、狀態計數與 keywordCounts 加總。
 - 用 getEvents({ watchlistId }) 讀取主題時間軸。
 - updateWatchlist({ markReviewed: true }) 會更新 last_reviewed_at；之後的事件標記為 New。
 - Dashboard 的手動簡報不是 MCP 工具，也不會發送通知。需要摘要時請用自己的模型處理 getEvents。
 - 只能加入運作中的監控；已儲存的監控需要先還原。
 
 指南：https://kurokit.com/answers/organize-monitors-into-watchlists
+
+## 主題（Topic）
+
+主題是引導式的多來源建立流程：建立一個 topic 追蹤清單，並為每個來源建立一個監控。它不是新的資料物件；本質上是追蹤清單加上監控。
+
+- Dashboard：https://kurokit.com/dashboard/new/topic
+- MCP：createTopic 一次建立主題追蹤清單與監控；getTopicSummary 回傳主題中繼資料、運作中監控健康狀態、已儲存/草稿成員、最近事件、狀態計數與 keywordCounts 加總。
+- 共用主題條件：名稱、描述、關鍵字、排除關鍵字、keywordMatch。
+- 每個來源建立一個監控。Free/Lite 的 live/saved 上限會生效；overLimitMode: "draft" 會把額外來源存到 Saved，草稿在還原前不會執行。
+- 主題本身不發送通知，也沒有主題層級 digest 或排程自動簡報。遞送仍在每個監控與通知群組。
+- 刪除主題只刪追蹤清單；監控會保留。
+- 已儲存/草稿監控在還原前不會出現在主題時間軸。
+- 沒有公開分享連結、跨主題分析、去重或覆蓋率評分。
+
+## 能力邊界
+
+KuroKit 只監控使用者設定的頁面、RSS 與 API；不是全網探索或爬蟲。
+
+- 不是全網社群監聽。可監控指定公開頁面、RSS，以及透過瀏覽器擴充功能的登入頁；但不提供 firehose、情緒分析、share of voice、reach、網紅排名或協同行為偵測。
+- 情緒、share of voice、reach、網紅分析可把 KuroKit 事件送到外部 LLM、agent、BI 或社群監聽工具；這些是外加流程，不是原生分析。
+- 登入頁需要擴充功能、權限與有效 session；MFA、cookie 過期、網站條款與反機器人機制可能中斷檢查。不是私人社群 firehose。
+- Rank / list position 是單一 SERP 或列表的 Beta；不是多關鍵字、多地區 SEO rank tracker，也沒有反向連結、關鍵字研究或網站健檢。
+- KuroKit 儲存變化事件與 diff，不儲存完整 HTML 快照。
+- 方案上限、MCP 呼叫額度與 AI/action 配額是即時值；請用 listPlans 與 getAccount，不要寫死價格或上限。
 
 ## 用戶端說明
 
