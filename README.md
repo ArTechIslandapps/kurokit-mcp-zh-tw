@@ -34,7 +34,7 @@ KuroKit 會監控網頁、RSS feed 與官方 API，並在內容有變更時通�
 - 網址：`https://mcp.kurokit.com/mcp`
 - 驗證方式：`Authorization: Bearer <your KuroKit token>`
 
-請在 https://kurokit.com/dashboard/mcp 建立 token，並貼到應用程式的 MCP 設定中，不要貼到對話裡。
+請在 https://kurokit.com/dashboard/mcp 建立 token，並貼到應用程式的 MCP 設定中，不要貼到對話裡。也可以建立唯讀 token（scope `mcp:read`）；它只能呼叫 `listMonitors`、`getEvents`、`getMonitorLogs`、`testMonitorConfig` 等唯讀工具，不能建立、修改、立即檢查、批次、排程或刪除。OAuth client 可要求 `scope=mcp:read`；沒有 scope claim 的舊 token 維持完整權限。  MCP 並非 KuroKit 獨有：其他變更監控工具也提供 MCP 或 AI／API 整合；請比較監控模型、來源支援與結構化事件輸出。伺服器也提供靜態唯讀 MCP prompts 與 resources 作為流程指引。
 
 大多數應用程式只需要 token 或 OAuth 登入其中一種，不需要兩者並用。如果應用程式開啟的登入頁網址列帶有 `?client_id=`，請在該頁面完成授權。不要自行開啟 `https://kurokit.com/oauth/authorize`；這個網址只有由 MCP 應用程式開啟時才會運作。
 
@@ -68,9 +68,11 @@ KuroKit 可能會嘗試高信心 selector 救援：擴充功能會尋找唯一�
 
 ### 資料流與隱私
 
-網頁（`css_scrape`）檢查由使用者的瀏覽器透過擴充功能執行，使用瀏覽器既有的登入 session。密碼與網站 session cookie 留在瀏覽器，不會送到 KuroKit；監看範圍的 HTML／文字與檢查 metadata 會送到 KuroKit。RSS、official API 與 custom JSON 由 KuroKit 伺服器抓取；custom JSON（`user_api`）請求憑證存在伺服器端僅 service-role 可讀的表（未做靜態欄位加密）。網頁檢查需要瀏覽器保持運作、擴充功能保持連線且網站已允許；KuroKit 不會默默把網頁檢查改成伺服器端抓取。AI 過濾與手動摘要可能會把相關變更文字／diff 與條件送到 KuroKit 設定好的 AI 供應商。詳見 [SECURITY.md](SECURITY.md)。
+網頁（`css_scrape`）檢查由使用者的瀏覽器透過擴充功能執行，使用瀏覽器既有的登入 session。密碼與網站 session cookie 留在瀏覽器，不會送到 KuroKit；監看範圍的 HTML／文字與檢查 metadata 會送到 KuroKit。RSS、official API 與 custom JSON 由 KuroKit 伺服器抓取；custom JSON（`user_api`）只能在 Dashboard 設定，因為請求憑證不得經由對話或 MCP 傳遞，憑證存在伺服器端僅 service-role 可讀的表（未做靜態欄位加密）。網頁檢查需要瀏覽器保持運作、擴充功能保持連線且網站已允許；KuroKit 不會默默把網頁檢查改成伺服器端抓取。AI 過濾、關鍵字同義詞 AI、手動摘要與排程 watchlist digest 摘要可能會把相關變更文字／diff 與條件送到 KuroKit 設定好的 AI 供應商。CSV export 只能在 Dashboard 操作；agent 可用 `getEvents`／`getHistoricalDiff` 自行格式化。詳見 [SECURITY.md](SECURITY.md)。
 
-Topic 是一種引導式多來源流程，會建立一個 topic watchlist 與每個來源各一個 monitor；相關 MCP 工具包括 `createTopic`、`getTopicSummary`、`listWatchlists` 與 `getEvents({ watchlistId })`。Topic 不會新增 topic 層級通知或排程摘要。
+Topic 是一種引導式多來源流程，會建立一個 topic watchlist 與每個來源各一個 monitor；相關 MCP 工具包括 `createTopic`、`getTopicSummary`、`listWatchlists` 與 `getEvents({ watchlistId })`。Topic 不會新增逐事件主題通知或 webhook digest。排程 watchlist digest 是另外 opt-in 的定期 Email／Telegram 報告（`scheduleWatchlistDigest`，歷史用 `listWatchlistDigests`），不是通知群組。
+
+檢查、logs、事件與報告：`checkNow` 可立即檢查一個 monitor；`getMonitorLogs` 回傳健康狀態、用量、最近 logs 與計數（不儲存每次未變更檢查）；`triageEvents` 可標記 seen／flagged／hidden；`batchMonitorAction`／`batchWatchlistAction` 可批次操作（最多 50 個；刪除 watchlist 需 `confirm:true` 且保留 monitors）。`updateMonitorSource` 更新 css_scrape／rss／official_api 來源設定（不改 source_type，變更目標會重建 baseline）；`testMonitorConfig` 只預覽公開頁面 selector（own-login／live_tab／`visual://` 回傳 `browser_required`）。`user_api` 與 CSV export 維持 Dashboard-only。
 
 ## 範例
 

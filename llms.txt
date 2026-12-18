@@ -11,6 +11,9 @@ Edge 擴充功能：https://microsoftedge.microsoft.com/addons/detail/kurokit-we
 ## 端點
 
 - MCP URL：https://mcp.kurokit.com/mcp
+- 唯讀選項：Dashboard 可建立唯讀 token，OAuth 可要求 `scope=mcp:read`。唯讀 token 可呼叫 `listMonitors`、`getEvents`、`getMonitorLogs`、`getHistoricalDiff`、`listWatchlistDigests`、`testMonitorConfig`、`suggestSelector` 等唯讀工具；寫入工具會回傳 `read_only_token`。沒有 scope claim 的舊 token 維持完整權限。
+- MCP 並非 KuroKit 獨有：其他變更監控工具也提供 MCP 或 AI／API 整合；請比較監控模型、來源支援與結構化事件輸出。
+- 靜態唯讀 MCP prompts（company_watchlist、sec_filings、industry_announcements、watchlist_digest_schedule、on_demand_watchlist_summary、monitor_health_triage、rank_list_position、color_state_watch）與 resources（kurokit://docs/overview、quickstart、agent-playbook、tool-reference、security）提供流程指引；不含帳號資料、不變更狀態、不消耗工具呼叫額度。
 - 傳輸方式：Streamable HTTP
 - 驗證方式：Authorization: Bearer <access_token>
 
@@ -49,11 +52,13 @@ KuroKit 可以監控目標在重複列表中的位置，例如搜尋結果、購
 追蹤清單依公司、主題、產品、人物或自訂主題組織監控。關係是多對多：同一個監控可以加入多個追蹤清單。
 
 - 追蹤清單是研究集合，不是通知群組。遞送仍由 groupNo（1-5）與每個監控的通道管理。
-- 工具：listWatchlists、createWatchlist、updateWatchlist、setWatchlistMonitors、createTopic、getTopicSummary。
+- 工具包括：listWatchlists、createWatchlist、updateWatchlist、setWatchlistMonitors、batchWatchlistAction、scheduleWatchlistDigest、listWatchlistDigests、createTopic、getTopicSummary。
 - createTopic 會一次建立主題追蹤清單與每個來源的監控；getTopicSummary 會回傳主題中繼資料、運作中監控健康狀態、已儲存/草稿成員、最近事件、狀態計數與 keywordCounts 加總。
 - 用 getEvents({ watchlistId }) 讀取主題時間軸。
 - updateWatchlist({ markReviewed: true }) 會更新 last_reviewed_at；之後的事件標記為 New。
-- Dashboard 的手動簡報不是 MCP 工具，也不會發送通知。需要摘要時請用自己的模型處理 getEvents。
+- Dashboard 手動簡報不是 MCP 工具，也不會發送通知。需要即時摘要時請用自己的模型處理 getEvents。排程 watchlist digest 需選擇啟用：`scheduleWatchlistDigest` 設定每日／每週 UTC 的 Email／Telegram 報告，cron 依上次寄送（或上次檢視／7 天）後的事件產生摘要，歷史由 `listWatchlistDigests` 讀取；它是 watchlist 報告，不是逐事件主題通知、通知群組或 webhook。
+- 檢查與 logs：`checkNow` 使用 Dashboard 立即檢查流程；`getMonitorLogs` 回傳健康狀態、用量、最近 logs 與計數（不儲存每次未變更檢查）；`triageEvents` 可標記 seen／flagged／hidden（預設排除 hidden，includeHidden=true 可包含）；`batchMonitorAction` 可對最多 50 個 monitors 暫停／恢復／軟刪除／還原／更新。
+- 來源與 selector：`updateMonitorSource` 更新 css_scrape 的 URL／selector／renderMode／live-tab／pickMode、rss 的 feedUrl、official_api 設定（不改 source_type，變更目標會重建 baseline）；`testMonitorConfig` 只預覽公開頁面 selector，own-login／live_tab／visual:// 回傳 browser_required。`user_api` 與 CSV export 維持 Dashboard-only；color watchMode 可用於 MCP css_scrape（selector + pickMode color 或 visual:// box）。
 - 只能加入運作中的監控；已儲存的監控需要先還原。
 
 指南：https://kurokit.com/answers/organize-monitors-into-watchlists
@@ -66,7 +71,7 @@ KuroKit 可以監控目標在重複列表中的位置，例如搜尋結果、購
 - MCP：createTopic 一次建立主題追蹤清單與監控；getTopicSummary 回傳主題中繼資料、運作中監控健康狀態、已儲存/草稿成員、最近事件、狀態計數與 keywordCounts 加總。
 - 共用主題條件：名稱、描述、關鍵字、排除關鍵字、keywordMatch。
 - 每個來源建立一個監控。Free/Lite 的 live/saved 上限會生效；overLimitMode: "draft" 會把額外來源存到 Saved，草稿在還原前不會執行。
-- 主題本身不發送通知，也沒有主題層級 digest 或排程自動簡報。遞送仍在每個監控與通知群組。
+- 主題本身不送逐事件通知。遞送仍在每個監控與通知群組。排程 watchlist digest 是另外 opt-in 的定期 Email／Telegram 報告（每日／每週 UTC、保存歷史），不是逐事件主題通知。
 - 刪除主題只刪追蹤清單；監控會保留。
 - 已儲存/草稿監控在還原前不會出現在主題時間軸。
 - 沒有公開分享連結、跨主題分析、去重或覆蓋率評分。
@@ -76,7 +81,7 @@ KuroKit 可以監控目標在重複列表中的位置，例如搜尋結果、購
 - 網頁（`css_scrape`）檢查由使用者的瀏覽器透過擴充功能執行，使用瀏覽器既有的登入 session。密碼與 session cookie 留在瀏覽器，不會送到 KuroKit；MCP 不能用使用者的瀏覽器 session 抓取。擴充功能會把監看範圍的 HTML／文字與檢查 metadata 送到 KuroKit。
 - 瀏覽器必須開著、擴充功能保持連線且網站已 Allow；瀏覽器關閉／睡眠或權限被撤銷時，網頁檢查會暫停，可能顯示 stale／需要注意的狀態。KuroKit 不會默默把網頁來源改成伺服器端抓取。
 - RSS、official API 與 custom JSON（`user_api`）由 KuroKit 伺服器抓取。`user_api` 憑證存在伺服器端、僅 service-role 可讀的憑證表；靜態欄位加密（at-rest column encryption）未套用。
-- AI 語意／主題過濾與手動摘要會把相關的變更文字／diff 與條件送到 KuroKit 設定好的 AI 供應商；數字檢查，以及未開啟同義詞 AI 的關鍵字檢查，不會呼叫 LLM，而關鍵字同義詞 AI 與主題 AI 可能會呼叫。
+- AI 語意／主題過濾、關鍵字同義詞 AI、手動摘要與排程 watchlist digest 摘要會把相關的變更文字／diff 與條件送到 KuroKit 設定好的 AI 供應商；數字檢查，以及未開啟同義詞 AI 的關鍵字檢查，不會呼叫 LLM，而關鍵字同義詞 AI 與主題 AI 可能會呼叫。
 - KuroKit 儲存事件、diff、hash、清理後的 baseline／狀態摘要與 metadata，不儲存完整頁面 HTML 封存或截圖影像。
 
 ## Selector 救援
