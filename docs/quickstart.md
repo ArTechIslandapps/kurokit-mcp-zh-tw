@@ -103,7 +103,7 @@ Create a KuroKit webpage monitor.
 I will allow this site in the browser extension and keep the browser open.
 ```
 
-如果助理無法正確選取頁面中的區塊，請使用 KuroKit 儀表板上的點選工具。
+如果助理無法正確選取頁面中的區塊，請助理呼叫 `requestSelectorPick`，在已安裝並連線 KuroKit 擴充功能的瀏覽器中開啟回傳的挑選連結、允許網站，並點選要監控的區域，再請助理呼叫 `getSelectorPickResult`。KuroKit 儀表板的點選工具仍可作為備用。
 
 ## 7. 將變更送往工作流程（選用）
 

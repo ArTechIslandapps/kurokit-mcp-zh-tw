@@ -46,6 +46,8 @@ https://mcp.kurokit.com/mcp
 
 **Connected** 只表示擴充功能已登入，不代表已允許該網站。
 
+如果曾關閉瀏覽器或電腦睡眠，檢查會暫停。重新開啟並維持擴充功能 Connected、網站 Allowed 後，下一次成功檢查會把目前頁面與最後儲存的 baseline 比對，回報期間的淨變更，不會重播中間的每一次變化。重開後想立刻確認，可執行 Check now。RSS 與官方 API 監控由伺服器端繼續執行，不需要瀏覽器。
+
 ## 第一次檢查顯示 0 個事件
 
 這是正常現象。第一次檢查會儲存快照，第二次檢查才可能偵測到變更。請等待 5–10 分鐘，然後再次查詢事件。
@@ -56,7 +58,7 @@ https://mcp.kurokit.com/mcp
 
 ## 頁面需要登入
 
-當已安裝瀏覽器擴充功能（Chrome 或 Edge）且已允許該網站時，KuroKit 可以監控你已登入的頁面。AI 應用程式不會取得你的密碼或工作階段 cookie。
+當已安裝瀏覽器擴充功能（Chrome 或 Edge）且已允許該網站時，KuroKit 可以監控你已登入的頁面。AI 應用程式不會取得你的密碼或工作階段 cookie。KuroKit 不會繞過登入、MFA、CAPTCHA 或反機器人控制。若 session 過期或頁面出現 CAPTCHA／驗證挑戰，請開啟頁面、重新登入或完成驗證，再執行 Check now。
 
 ## 頁面是用 JavaScript 建構的
 
@@ -64,7 +66,7 @@ https://mcp.kurokit.com/mcp
 
 ## 助理找不到頁面中的正確區塊
 
-請使用 KuroKit 儀表板上的點選工具。如果監控項目一直沒有內容，請在那裡設定要監控的區域。
+請助理呼叫 `requestSelectorPick`。它會回傳挑選連結與設定指引；若偵測不到擴充功能，也會附上 Chrome／Edge 下載連結。請在已安裝且已連線 KuroKit 擴充功能的同一個瀏覽器中開啟挑選連結、允許該網站，並點選要監控的區域，再請助理呼叫 `getSelectorPickResult`。Dashboard 的點選工具仍可作為備用；若缺少擴充功能，挑選頁面會顯示安裝／連線檢查清單。
 
 ## n8n、Make、Zapier 或我的 webhook 收不到任何內容
 

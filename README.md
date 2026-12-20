@@ -34,7 +34,7 @@ KuroKit 會監控網頁、RSS feed 與官方 API，並在內容有變更時通�
 - 網址：`https://mcp.kurokit.com/mcp`
 - 驗證方式：`Authorization: Bearer <your KuroKit token>`
 
-請在 https://kurokit.com/dashboard/mcp 建立 token，並貼到應用程式的 MCP 設定中，不要貼到對話裡。也可以建立唯讀 token（scope `mcp:read`）；它只能呼叫 `listMonitors`、`getEvents`、`getMonitorLogs`、`testMonitorConfig` 等唯讀工具，不能建立、修改、立即檢查、批次、排程或刪除。OAuth client 可要求 `scope=mcp:read`；沒有 scope claim 的舊 token 維持完整權限。  MCP 並非 KuroKit 獨有：其他變更監控工具也提供 MCP 或 AI／API 整合；請比較監控模型、來源支援與結構化事件輸出。伺服器也提供靜態唯讀 MCP prompts 與 resources 作為流程指引。
+請在 https://kurokit.com/dashboard/mcp 建立 token，並貼到應用程式的 MCP 設定中，不要貼到對話裡。也可以建立唯讀 token（scope `mcp:read`）；它是帳號層級（無法限制只看單一 watchlist 或通知群組），只能呼叫 `listMonitors`、`getEvents`、`getMonitorLogs`、`testMonitorConfig` 等唯讀工具，不能建立、修改、立即檢查、批次、排程或刪除。OAuth client 可要求 `scope=mcp:read`；沒有 scope claim 的舊 token 維持完整權限。  MCP 並非 KuroKit 獨有：其他變更監控工具也提供 MCP 或 AI／API 整合；請比較監控模型、來源支援與結構化事件輸出。伺服器也提供靜態唯讀 MCP prompts 與 resources 作為流程指引。
 
 大多數應用程式只需要 token 或 OAuth 登入其中一種，不需要兩者並用。如果應用程式開啟的登入頁網址列帶有 `?client_id=`，請在該頁面完成授權。不要自行開啟 `https://kurokit.com/oauth/authorize`；這個網址只有由 MCP 應用程式開啟時才會運作。
 
@@ -68,7 +68,7 @@ KuroKit 可能會嘗試高信心 selector 救援：擴充功能會尋找唯一�
 
 ### 資料流與隱私
 
-網頁（`css_scrape`）檢查由使用者的瀏覽器透過擴充功能執行，使用瀏覽器既有的登入 session。密碼與網站 session cookie 留在瀏覽器，不會送到 KuroKit；監看範圍的 HTML／文字與檢查 metadata 會送到 KuroKit。RSS、official API 與 custom JSON 由 KuroKit 伺服器抓取；custom JSON（`user_api`）只能在 Dashboard 設定，因為請求憑證不得經由對話或 MCP 傳遞，憑證存在伺服器端僅 service-role 可讀的表（未做靜態欄位加密）。網頁檢查需要瀏覽器保持運作、擴充功能保持連線且網站已允許；KuroKit 不會默默把網頁檢查改成伺服器端抓取。AI 過濾、關鍵字同義詞 AI、手動摘要與排程 watchlist digest 摘要可能會把相關變更文字／diff 與條件送到 KuroKit 設定好的 AI 供應商。CSV export 只能在 Dashboard 操作；agent 可用 `getEvents`／`getHistoricalDiff` 自行格式化。詳見 [SECURITY.md](SECURITY.md)。
+網頁（`css_scrape`）檢查由使用者的瀏覽器透過擴充功能執行，使用瀏覽器既有的登入 session。密碼與網站 session cookie 留在瀏覽器，不會送到 KuroKit；監看範圍的 HTML／文字與檢查 metadata 會送到 KuroKit。RSS、official API 與 custom JSON 由 KuroKit 伺服器抓取；custom JSON（`user_api`）只能在 Dashboard 設定，因為請求憑證不得經由對話或 MCP 傳遞，憑證存在伺服器端僅 service-role 可讀的表（未做靜態欄位加密）。網頁檢查需要瀏覽器保持運作、擴充功能保持連線且網站已允許；KuroKit 不會默默把網頁檢查改成伺服器端抓取。重新開啟瀏覽器、擴充功能保持 Connected 且網站維持 Allowed 後，下一次成功檢查會把目前頁面與最後一次儲存的 baseline 比對，回報期間的淨變更；暫停期間的中間變化不會補回。AI 過濾、關鍵字同義詞 AI、手動摘要與排程 watchlist digest 摘要可能會把相關變更文字／diff 與條件送到 KuroKit 設定好的 AI 供應商。CSV export 只能在 Dashboard 操作；agent 可用 `getEvents`／`getHistoricalDiff` 自行格式化。詳見 [SECURITY.md](SECURITY.md)。
 
 Topic 是一種引導式多來源流程，會建立一個 topic watchlist 與每個來源各一個 monitor；相關 MCP 工具包括 `createTopic`、`getTopicSummary`、`listWatchlists` 與 `getEvents({ watchlistId })`。Topic 不會新增逐事件主題通知或 webhook digest。排程 watchlist digest 是另外 opt-in 的定期 Email／Telegram 報告（`scheduleWatchlistDigest`，歷史用 `listWatchlistDigests`），不是通知群組。
 
@@ -94,7 +94,7 @@ Topic 是一種引導式多來源流程，會建立一個 topic watchlist 與每
 請選擇 **Add custom** 或 **manual remote server**，然後以小寫輸入 `https://mcp.kurokit.com/mcp`。
 
 **監控項目的 Last check 一直空白。**
-開啟被監控的頁面，在該分頁點擊 KuroKit 擴充功能圖示，並確認「This site」顯示 Allowed。瀏覽器必須保持開啟。
+開啟被監控的頁面，在該分頁點擊 KuroKit 擴充功能圖示，並確認「This site」顯示 Allowed。瀏覽器必須保持開啟。如果曾關閉瀏覽器或電腦睡眠，檢查會暫停；重新開啟並維持擴充功能 Connected、網站 Allowed 後，下一次成功檢查會與最後儲存的 baseline 比對並回報淨變更（不補回中間每次變化）。RSS 與官方 API 監控由伺服器端繼續執行。
 
 **第一次檢查沒有事件。**
 這是正常現象。第一次檢查會儲存快照，第二次檢查才可能偵測到變更。

@@ -11,7 +11,7 @@ Edge 擴充功能：https://microsoftedge.microsoft.com/addons/detail/kurokit-we
 ## 端點
 
 - MCP URL：https://mcp.kurokit.com/mcp
-- 唯讀選項：Dashboard 可建立唯讀 token，OAuth 可要求 `scope=mcp:read`。唯讀 token 可呼叫 `listMonitors`、`getEvents`、`getMonitorLogs`、`getHistoricalDiff`、`listWatchlistDigests`、`testMonitorConfig`、`suggestSelector` 等唯讀工具；寫入工具會回傳 `read_only_token`。沒有 scope claim 的舊 token 維持完整權限。
+- 唯讀選項：Dashboard 可建立唯讀 token，OAuth 可要求 `scope=mcp:read`。唯讀 token 是帳號層級：可呼叫 `listMonitors`、`getEvents`、`getMonitorLogs`、`getHistoricalDiff`、`listWatchlistDigests`、`testMonitorConfig`、`suggestSelector` 等唯讀工具，讀取帳號內的 monitors、events 與 watchlist digests；寫入工具會在扣除額度前回傳 `read_only_token`。它無法限制只看單一 watchlist 或通知群組。沒有 scope claim 的舊 token 維持完整權限。
 - MCP 並非 KuroKit 獨有：其他變更監控工具也提供 MCP 或 AI／API 整合；請比較監控模型、來源支援與結構化事件輸出。
 - 靜態唯讀 MCP prompts（company_watchlist、sec_filings、industry_announcements、watchlist_digest_schedule、on_demand_watchlist_summary、monitor_health_triage、rank_list_position、color_state_watch）與 resources（kurokit://docs/overview、quickstart、agent-playbook、tool-reference、security）提供流程指引；不含帳號資料、不變更狀態、不消耗工具呼叫額度。
 - 傳輸方式：Streamable HTTP
@@ -79,10 +79,11 @@ KuroKit 可以監控目標在重複列表中的位置，例如搜尋結果、購
 ## 安全性與資料流
 
 - 網頁（`css_scrape`）檢查由使用者的瀏覽器透過擴充功能執行，使用瀏覽器既有的登入 session。密碼與 session cookie 留在瀏覽器，不會送到 KuroKit；MCP 不能用使用者的瀏覽器 session 抓取。擴充功能會把監看範圍的 HTML／文字與檢查 metadata 送到 KuroKit。
-- 瀏覽器必須開著、擴充功能保持連線且網站已 Allow；瀏覽器關閉／睡眠或權限被撤銷時，網頁檢查會暫停，可能顯示 stale／需要注意的狀態。KuroKit 不會默默把網頁來源改成伺服器端抓取。
+- 瀏覽器必須開著、擴充功能保持連線且網站已 Allow；瀏覽器關閉／睡眠或權限被撤銷時，網頁檢查會暫停，可能顯示 stale／需要注意的狀態。重新開啟並維持擴充功能 Connected、網站 Allowed 後，下一次成功檢查會把目前頁面與最後一次儲存的 baseline 比對，回報期間的淨變更；暫停期間的中間變化不會補回。RSS、official API 與 `user_api` 由伺服器抓取，不受影響。KuroKit 不會默默把網頁來源改成伺服器端抓取。
 - RSS、official API 與 custom JSON（`user_api`）由 KuroKit 伺服器抓取。`user_api` 憑證存在伺服器端、僅 service-role 可讀的憑證表；靜態欄位加密（at-rest column encryption）未套用。
 - AI 語意／主題過濾、關鍵字同義詞 AI、手動摘要與排程 watchlist digest 摘要會把相關的變更文字／diff 與條件送到 KuroKit 設定好的 AI 供應商；數字檢查，以及未開啟同義詞 AI 的關鍵字檢查，不會呼叫 LLM，而關鍵字同義詞 AI 與主題 AI 可能會呼叫。
-- KuroKit 儲存事件、diff、hash、清理後的 baseline／狀態摘要與 metadata，不儲存完整頁面 HTML 封存或截圖影像。
+- AI 摘要邊界：沒有內建逐事件 AI 摘要或 0–100 重要性分數。`topic_ai` 回傳是否符合、信心分數與一行符合原因；Dashboard 手動摘要與選擇啟用的排程 watchlist digest 會摘要單一 watchlist（AI 可用時使用 AI，否則退回規則式摘要）。agent 可用自己的模型從 `getEvents`／`getHistoricalDiff` 自行摘要或分類；KuroKit 不會寫回這些結果。
+- KuroKit 儲存事件、diff、hash、清理後的 baseline／狀態摘要與 metadata，不儲存完整頁面 HTML 封存或截圖影像。變更歷史以事件為基礎：`getHistoricalDiff` 回傳單一 monitor 最多約 180 天，且不儲存每次未變更檢查的一列。
 
 ## Selector 救援
 
@@ -90,13 +91,14 @@ KuroKit 可以監控目標在重複列表中的位置，例如搜尋結果、購
 
 ## 能力邊界
 
-KuroKit 只監控使用者設定的頁面、RSS 與 API；不是全網探索或爬蟲。
+KuroKit 只監控使用者設定的頁面、RSS 與 API；它不是爬蟲或全網探索引擎。這讓範圍、成本與雜訊可預期；需要全網探索時，請搭配爬蟲或搜尋 API。
 
-- 不是全網社群監聽。可監控指定的公開社群頁面、社團、論壇、留言列表、RSS，以及透過瀏覽器擴充功能存取的登入頁；所有網頁監控都需要擴充功能，登入／JavaScript 頁面需要 live_tab。不提供 firehose、情緒分析、share of voice、reach、網紅排名或協同行為偵測，也不保證完整覆蓋或每日固定量。
+- 支援指定的公開頁面、RSS、官方 API，以及透過擴充功能存取的登入頁；當使用者可存取且平台提供穩定列表／區塊時，特定公開社群頁面、社團、論壇或留言列表可作為 css_scrape 目標。所有網頁檢查都需要擴充功能；登入／JavaScript 頁面需要 live_tab 與開著的瀏覽器。覆蓋範圍取決於平台暴露的內容，不保證完整。外部 LLM、agent 或 BI 擴充可加入情緒、share of voice、reach、網紅排名或協同行為分析；這些不是原生指標。
 - 情緒、share of voice、reach、網紅分析可把 KuroKit 事件送到外部 LLM、agent、BI 或社群監聽工具；這些是外加流程，不是原生分析。
 - 登入頁需要擴充功能、權限與有效 session；MFA、cookie 過期、網站條款與反機器人機制可能中斷檢查。不是私人社群 firehose。
-- Rank / list position 是單一 SERP 或列表的 Beta；不是多關鍵字、多地區 SEO rank tracker，也沒有反向連結、關鍵字研究或網站健檢。
-- KuroKit 儲存變化事件與 diff，不儲存完整 HTML 快照。
+- Rank / list position 監控單一 SERP 或列表（Beta）。需要多關鍵字、多地區 SEO 排名追蹤時，請搭配 SEO suite。
+- KuroKit 儲存結構化變更事件、diff、hash 與清理後的 baseline，不儲存完整頁面 HTML 快照或截圖存檔。需要全頁視覺檢視或留存時，請使用視覺 diff 或歸檔工具。
+- KuroKit 是託管服務：Web 應用程式、MCP 伺服器與擴充功能由 KuroKit 營運，目前沒有自架版或資料駐留地區選項。若自架或資料駐留是必要條件，請選擇 changedetection.io 等自架監控工具。
 - 方案上限、MCP 呼叫額度與 AI/action 配額是即時值；請用 listPlans 與 getAccount，不要寫死價格或上限。
 
 ## 用戶端說明
@@ -118,7 +120,7 @@ Grok 與 Grok Bot 接受自訂遠端 MCP server。Meta Muse 在聊天中輸入�
 
 - 沒有工具或回應 401：建立新的 token，貼到應用程式設定中，然後重新載入。
 - 「Not in the MCP catalog」：選擇 Add custom / manual remote server，並以小寫使用 https://mcp.kurokit.com/mcp。
-- Last check 空白：開啟被監控的頁面，點擊擴充功能，並確認 This site 顯示 Allowed。
+- Last check 空白：開啟被監控的頁面，點擊擴充功能，並確認 This site 顯示 Allowed。若曾關閉瀏覽器或電腦睡眠，檢查會暫停；重新開啟並維持擴充功能 Connected、網站 Allowed 後，下一次成功檢查會與最後儲存的 baseline 比對並回報淨變更（不補回中間每次變化）。RSS 與官方 API 監控由伺服器端繼續執行。
 - 第一次檢查有 0 個事件：這是正常現象，會先儲存快照。請等待第二次檢查。
 - n8n/Make/Zapier 收不到內容：確認已勾選 Webhook、使用正式環境 HTTPS 網址、啟用工作流程，並在 5 秒內回應 2xx。詳見 docs/webhooks.md。
 

@@ -28,15 +28,19 @@ Claude、Cursor、ChatGPT/Codex、Grok/Grok Bot 與 Meta Muse 都可以使用直
 
 ## 可以監控需要登入的頁面嗎？
 
-可以，前提是已安裝瀏覽器擴充功能（Chrome 或 Edge）、已允許該網站，且你已登入。KuroKit 會使用你的瀏覽器工作階段，你的 AI 應用程式不會取得你的密碼或 cookie。
+可以，前提是已安裝瀏覽器擴充功能（Chrome 或 Edge）、已允許該網站，且你已登入。KuroKit 會使用你的瀏覽器工作階段，你的 AI 應用程式不會取得你的密碼或 cookie。KuroKit 不會繞過登入、MFA、CAPTCHA、付費牆或反機器人控制。若 session 失效或頁面出現 CAPTCHA／驗證挑戰，請開啟該頁面、重新登入或完成驗證，再執行 Check now。
 
 ## 可以監控大量使用 JavaScript 的頁面嗎？
 
 可以，但頁面必須在你的瀏覽器中保持開啟。請讓瀏覽器持續執行。
 
+## 如果關閉瀏覽器或電腦睡眠會怎樣？
+
+瀏覽器關閉、電腦睡眠或網站存取權限被撤銷時，網頁（`css_scrape`）檢查會暫停；KuroKit 不會默默改成伺服器端抓取。重新開啟瀏覽器、擴充功能保持 Connected 且網站維持 Allowed 後，下一次成功檢查會把目前頁面與最後一次儲存的 baseline 比對，回報期間的淨變更；暫停期間的變化不會補回，所以頁面改了又改回原樣不會通知。RSS 與官方 API 監控由伺服器抓取，不會因瀏覽器關閉而停止。重開後想立刻確認，可執行 Check now。
+
 ## 哪裡可以取得 token？
 
-開啟 https://kurokit.com/dashboard/mcp，點擊 **Create token** 或 **Create read-only token**。唯讀 token（scope `mcp:read`）可呼叫 `listMonitors`、`getEvents`、`getMonitorLogs`、`testMonitorConfig` 等唯讀工具，但不能建立、修改、立即檢查、批次、排程或刪除。請將 token 貼到 AI 應用程式的 MCP 設定中，不要貼到對話裡。沒有 scope claim 的舊 token 維持完整權限。
+開啟 https://kurokit.com/dashboard/mcp，點擊 **Create token** 或 **Create read-only token**。唯讀 token（scope `mcp:read`）是帳號層級：可呼叫 `listMonitors`、`getEvents`、`getMonitorLogs`、`testMonitorConfig` 等唯讀工具，讀取帳號內的 monitors、events 與 watchlist digests；但不能建立、修改、立即檢查、批次、排程或刪除。它無法限制只看單一 watchlist 或通知群組；寫入工具會在扣除額度前回傳 `read_only_token`。請將 token 貼到 AI 應用程式的 MCP 設定中，不要貼到對話裡。沒有 scope claim 的舊 token 維持完整權限。
 
 ## MCP 是 KuroKit 獨有的嗎？
 
@@ -79,6 +83,18 @@ KuroKit 可能會在驗證你的 monitor 規則後，嘗試重新定位唯一符
 ## 可以透過 MCP 使用色彩 monitor 或 custom JSON 嗎？
 
 色彩／狀態模式可透過 MCP 用於網頁（`css_scrape`）monitor，但需 selector 並設定 `pickMode: "color"` 或 `visual://` box（`visual://` 座標仍以 Dashboard picker 最方便）。Custom JSON（`user_api`）只能在 Dashboard 設定，因為請求憑證不得經由對話或 MCP 傳遞；CSV export 也維持 Dashboard-only，agent 應自行用 `getEvents`／`getHistoricalDiff` 格式化。
+
+## KuroKit 會保存變更歷史嗎？
+
+會，保存的是事件歷史。`getHistoricalDiff` 可查詢單一 monitor 最多約 180 天的結構化歷史（預設從 180 天前起算）。KuroKit 儲存變更事件、diff、hash、清理後的 baseline／狀態摘要與 metadata，不會為每次未變更的檢查存一列，因此歷史是事件式紀錄，不是完整的逐次檢查時間序列。若你需要每次檢查的數值、完整頁面快照或長期法務保存，請使用專門的記錄、視覺 diff 或歸檔工具。
+
+## KuroKit 有內建 AI 摘要或重要性分數嗎？
+
+沒有逐事件的內建 AI 摘要，也沒有 0–100 重要性分數。`topic_ai` 只回傳變更是否符合你的主題描述，以及信心分數與一行符合原因。Dashboard 手動 watchlist 摘要與選擇啟用的排程 watchlist digest 報告，會用設定的 AI 供應商摘錄單一 watchlist 的事件；AI 不可用或額度用盡時退回規則式摘要。已連接的 AI agent 可以用自己的模型讀取 `getEvents` 或 `getHistoricalDiff` 後自行摘要或分類；KuroKit 不會把這些結果寫回。
+
+## KuroKit 可以自架（self-host）嗎？
+
+不行。KuroKit 是託管服務：Web 應用程式與 MCP 伺服器由 KuroKit 營運，瀏覽器擴充功能連線到它們。目前沒有自架版 KuroKit，也沒有資料駐留地區選項。若自架或資料駐留是硬性需求，請選擇 changedetection.io 等自架監控工具或自行維護的架構；若你需要託管式監控、MCP 與結構化事件，KuroKit 才是合適選擇。
 
 ## 哪裡可以取得協助？
 
